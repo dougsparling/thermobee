@@ -14,5 +14,5 @@ thermobee <command> --help      # flags and examples
 ```
 
 - Before a change, run it with `--dry-run` and show the user the result. Skip this only if they asked for that exact change.
-- If the error code is `auth_required`, ask the user to run `thermobee login` in their own terminal. Never ask for their password.
+- Login is interactive, so always direct the user to run `thermobee login` themselves, in their own terminal. Never run it for them, and never ask for their password or verification code. This applies during setup and whenever the error code is `auth_required`.
 - If `thermobee` isn't installed, point the user to https://github.com/dougsparling/thermobee#install.

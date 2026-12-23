@@ -14,7 +14,17 @@ It covers schedules, comfort settings, holds, vacations, HVAC mode, settings, al
 
 ## Install
 
-macOS and Linux:
+### Automatic
+
+Paste this into your coding agent of choice:
+
+```text
+set up https://github.com/dougsparling/thermobee for me, passing interactive auth back to me
+```
+
+### Manual
+
+On macOS and Linux:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -31,9 +41,7 @@ thermobee login
 
 Authenticator app and SMS verification codes work. Push and email verification don't.
 
-## Set up your agent
-
-Install the skill for whichever agent you use:
+Finally, install the skill for whichever agent you use:
 
 ```sh
 thermobee skill install claude     # Claude Code
