@@ -1,14 +1,16 @@
-# thermobee
+# thermobee: an ecobee CLI for AI agents
 
-Let agents control your ecobee thermostat.
+Let agents control your ecobee thermostat and fix its schedule, with **no developer API key**.
 
-ecobee's app makes simple things (like editing a schedule) surprisingly painful, and ecobee [no longer accepts new API developers](https://www.ecobee.com/en-us/developers/). thermobee is a small command-line tool that signs in with your normal ecobee account instead. Install it, log in once, then ask your agent for things like:
+thermobee is an unofficial ecobee command-line tool and agent skill for Claude Code, Codex, OpenCode, and anything else that can run shell commands. ecobee [no longer accepts new API developers](https://www.ecobee.com/en-us/developers/), so it signs in with your normal ecobee account instead. You don't need Home Assistant or an MCP server either: it's a single binary that talks directly to ecobee.
+
+I built it because scheduling in ecobee's app is surprisingly painful. With thermobee, a whole week's schedule is one line, and you can preview it, back it up and undo it. Install it, log in once, then ask your agent for things like:
 
 - "Heat to 22 from 10am to 1am every day, and keep it off overnight."
 - "We're in Hawaii February 1st to 10th. Set the thermostat accordingly."
 - "How long did the furnace run last night, and how cold did it get?"
 
-It covers schedules, comfort settings, holds, vacations, HVAC mode, settings, alerts, filter reminders, and temperature and runtime history. It detects what your thermostat supports, and handles accounts with several thermostats.
+It can edit your weekly schedule and comfort settings, and covers holds, vacations, HVAC mode, settings, alerts, filter reminders, and temperature and runtime history. It detects what your thermostat supports, and handles accounts with several thermostats.
 
 **This is unofficial and not affiliated with ecobee.** It uses the same login as ecobee's website, so it could stop working if ecobee changes that. Your schedule is stored by ecobee, not thermobee, and keeps running either way.
 
