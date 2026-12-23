@@ -273,7 +273,11 @@ func (s *authStore) login(ask prompter) error {
 	}
 	if at.Path == "/u/mfa-otp-challenge" || at.Path == "/u/mfa-sms-challenge" {
 		challenge := at.Path
-		otp, err := ask("ecobee verification code", false)
+		label := "Code from your authenticator app"
+		if challenge == "/u/mfa-sms-challenge" {
+			label = "Code ecobee sent you by SMS"
+		}
+		otp, err := ask(label, false)
 		if err != nil {
 			return err
 		}

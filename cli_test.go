@@ -22,7 +22,7 @@ type fakeEcobee struct {
 	posts       []obj
 	ignore      bool   // accept writes but don't store them
 	reject      string // thermostat ID whose writes fail
-	mfa         bool
+	mfa         string // path of the MFA challenge, if any
 }
 
 func fakeThermostat(id, name string) obj {
@@ -70,13 +70,13 @@ func newFake(t *testing.T, ts ...obj) (*fakeEcobee, *app) {
 			http.Redirect(w, r, "/u/login/password?state=s1", http.StatusFound)
 		case r.FormValue("password") != "hunter2":
 			w.WriteHeader(http.StatusBadRequest)
-		case f.mfa:
-			http.Redirect(w, r, "/u/mfa-otp-challenge?state=s2", http.StatusFound)
+		case f.mfa != "":
+			http.Redirect(w, r, f.mfa+"?state=s2", http.StatusFound)
 		default:
 			http.Redirect(w, r, authRedirect+"?code=abc", http.StatusFound)
 		}
 	})
-	mux.HandleFunc("/u/mfa-otp-challenge", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/u/", func(w http.ResponseWriter, r *http.Request) {
 		if r.FormValue("code") == "123456" && r.FormValue("state") == "s2" {
 			http.Redirect(w, r, authRedirect+"?code=abc", http.StatusFound)
 		}
@@ -275,8 +275,10 @@ func TestTokens(t *testing.T) {
 
 func TestLogin(t *testing.T) {
 	f, a := newFake(t, fakeThermostat("1", "Main"))
+	var asked string
 	try := func(answers ...string) error {
-		return a.api.auth.login(func(string, bool) (string, error) {
+		return a.api.auth.login(func(label string, _ bool) (string, error) {
+			asked = label
 			if len(answers) == 0 {
 				return "", io.EOF
 			}
@@ -293,12 +295,17 @@ func TestLogin(t *testing.T) {
 		t.Fatal(err)
 	}
 	cli(t, a, 0, "status")
-	f.mfa = true
-	if err := try("me@example.com", "hunter2", "000000"); asCLIError(err).Code != "login_failed" {
-		t.Errorf("wrong code: %v", err)
-	}
-	if err := try("me@example.com", "hunter2", "123456"); err != nil {
-		t.Error(err)
+	for path, label := range map[string]string{"/u/mfa-otp-challenge": "authenticator", "/u/mfa-sms-challenge": "SMS"} {
+		f.mfa = path
+		if err := try("me@example.com", "hunter2", "000000"); asCLIError(err).Code != "login_failed" {
+			t.Errorf("wrong code: %v", err)
+		}
+		if err := try("me@example.com", "hunter2", "123456"); err != nil {
+			t.Error(err)
+		}
+		if !strings.Contains(asked, label) {
+			t.Errorf("%s asked for %q", path, asked)
+		}
 	}
 }
 
