@@ -72,6 +72,25 @@ Output is JSON.
 - Your password is never saved. The login token is stored in `~/.config/thermobee`, readable only by you. Treat it like a password, and delete it with `thermobee logout`.
 - Installer settings such as wiring and compressor protection are off limits.
 
+## Why not skip the cloud and use HomeKit?
+
+Most recent ecobees can also be controlled over your local network with HomeKit. For some people, that's the better choice:
+
+- It keeps working when your internet or ecobee's cloud is down.
+- There's no ecobee password or login token involved.
+- It doesn't depend on ecobee's website login staying the same.
+
+The catch is that HomeKit only covers what the thermostat is doing now: temperature, mode, fan, and switching between Home, Away and Sleep. It has no concept of ecobee's weekly schedule, so it can't read or edit it. You also can't create comfort settings, or get at vacations, runtime history, and most of the settings thermobee covers.
+
+You could imitate a schedule by sending changes from a computer that's always on. thermobee edits the real one instead, which keeps running when your computer is off. Scheduling is the reason thermobee exists, so it uses ecobee's cloud.
+
+If staying fully local matters more to you, try one of these:
+
+- [ThermoSlop](https://github.com/martellj/thermoslop): a CLI and MCP server, also built with agents in mind
+- [ecobee-local](https://github.com/addition-official/ecobee-local): a Python library, CLI and small GUI
+
+An ecobee can only be paired with one HomeKit home at a time, so you'd need to remove it from Apple Home first. thermobee doesn't use HomeKit, so it can run alongside either of them.
+
 ## What's been tested
 
 Everything was tested on one real thermostat, with a furnace and air conditioner. Multiple thermostats are only tested against a simulated ecobee, and heat pumps, room sensors and air quality readings haven't been tested on real hardware. There are no controls for humidifiers, dehumidifiers or ventilators, because I don't have any to test with. If something's off with your setup, please [open an issue](https://github.com/dougsparling/thermobee/issues).
