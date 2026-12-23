@@ -42,6 +42,7 @@ This changes someone's home, so get the owner's OK first. Save `raw Settings Pro
 - `program` must be sent whole, without `currentClimateRef`. The server assigns `climateRef` to new comfort settings, so one must exist before the schedule can use it.
 - The thermostat syncs back a few seconds after a write. Its echo of one write can overwrite another sent right after, which is why `apply` waits before verifying. Never run live changes in parallel.
 - Switching to auto mode permanently spreads any comfort setting whose heat/cool gap is under `heatCoolMinDelta`.
+- Tightening a setpoint limit permanently moves comfort settings that fall outside it.
 - Sending the whole `notificationSettings` section resets unrelated alert flags. Send only the entry you're changing.
 - Enabling an overdue reminder emails the user immediately.
 - Writing `audio` fails to deserialize. The deprecated volume fields in `settings` work.

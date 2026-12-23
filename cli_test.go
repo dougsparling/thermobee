@@ -246,6 +246,10 @@ func TestGuards(t *testing.T) {
 		t.Fatal("invalid changes must not be sent")
 	}
 	cli(t, a, 0, "reminders", "set", "ac", "--enabled", "on", "--last-changed", "2026-12-01")
+	out, _ := cli(t, a, 0, "settings", "set", "heat-min=8")
+	if str(list(out, "thermostats")[0], "backup") == "" { // ecobee may move comfort settings to fit
+		t.Error("changing a setpoint limit should save a backup")
+	}
 	f.ignore = true
 	cli(t, a, exitUnverified, "settings", "set", "preheat=off")
 }

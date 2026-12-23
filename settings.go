@@ -62,7 +62,7 @@ var settings = []setting{
 	{name: "touch-volume", section: "settings", field: "soundTickVolume", kind: whole, max: 10, about: "screen touch sound volume"},
 }
 
-var settingIncludes = []string{"Energy"}
+var settingIncludes = []string{"Energy", "Program"}
 
 func (s setting) present(t *thermostat) bool {
 	v, ok := sub(t.obj, s.section)[s.field]
@@ -198,7 +198,10 @@ Example:
 
 Settings:` + table.String() + `
 
-To undo, set the "from" values shown in the result. Installer settings such as wiring
+To undo, set the "from" values shown in the result. Changing a setpoint limit (heat-min,
+heat-max, cool-min, cool-max) or auto-gap can also make ecobee move comfort settings
+that no longer fit, and it won't move them back. Those changes save a backup first; after
+undoing the setting, run ` + "`thermobee backup restore`" + ` with the backup from the result. Installer settings such as wiring
 and compressor protection are deliberately not available.`,
 			setup: func(fs *flag.FlagSet) runFunc {
 				return func(a *app, args []string) (any, error) {
@@ -244,6 +247,18 @@ and compressor protection are deliberately not available.`,
 							}
 							sub(body, s.section)[s.field] = v
 						}
+						var saved string
+						for _, e := range edits {
+							switch e.s.name {
+							case "heat-min", "heat-max", "cool-min", "cool-max", "auto-gap":
+								if saved == "" && !a.dryRun && sub(t.obj, "program") != nil {
+									var err error
+									if saved, err = a.saveBackup(t); err != nil {
+										return nil, err
+									}
+								}
+							}
+						}
 						var pending []string
 						out, err := a.apply(t, ch, obj{"thermostat": body}, settingIncludes, func(g *thermostat) bool {
 							pending = nil
@@ -254,6 +269,9 @@ and compressor protection are deliberately not available.`,
 							}
 							return len(pending) == 0
 						})
+						if err == nil && saved != "" {
+							out["backup"] = saved
+						}
 						if err == nil && len(pending) > 0 {
 							out["pending"] = pending
 						}
